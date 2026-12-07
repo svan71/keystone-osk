@@ -134,7 +134,7 @@ class AutocompleteUIMixin:
             self.backend.press_key(PositionedKey("backspace", "Backspace", Rect(0, 0, 1, 1), role="backspace"))
             self._delete_autocomplete_backward()
         except Exception as exc:
-            log_status(f"ydotool autocomplete punctuation cleanup failed for {output_text}: {exc}")
+            log_status(f"autocomplete punctuation cleanup failed for {output_text}: {exc}")
 
     def _refresh_suggestions(self) -> None:
         if not self._suggestions_enabled or self._has_one_shot_modifiers():
@@ -153,12 +153,12 @@ class AutocompleteUIMixin:
             try:
                 self.backend.press_key(PositionedKey(char, char, Rect(0, 0, 1, 1)))
             except Exception as exc:
-                log_status(f"ydotool autocomplete output failed for {suggestion}: {exc}")
+                log_status(f"autocomplete output failed for {suggestion}: {exc}")
                 return
         try:
             self.backend.press_key(PositionedKey("space", "Space", Rect(0, 0, 1, 1), role="space"))
         except Exception as exc:
-            log_status(f"ydotool autocomplete output failed for {suggestion}: {exc}")
+            log_status(f"autocomplete output failed for {suggestion}: {exc}")
             return
         self._insert_autocomplete_text(suffix + " ")
         self._last_space_was_auto_suggestion = True
@@ -184,7 +184,7 @@ class AutocompleteUIMixin:
         try:
             self.backend.type_text(emoji)
         except Exception as exc:
-            log_status(f"ydotool emoji output failed for {emoji}: {exc}")
+            log_status(f"emoji output failed for {emoji}: {exc}")
             return
         self._clear_autocomplete_context()
         self._refresh_suggestions()

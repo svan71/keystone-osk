@@ -12,8 +12,6 @@ ENV_KEY = "KEYSTONE_OSK_SNIPPETS_FILE"
 
 _STUB_KWARGS = dict(
     command_sender=lambda command, environ=None: None,
-    process_running=lambda: False,
-    which=lambda name: None,
     uinput_checker=lambda: ("OK", "/dev/uinput writable"),
     tray_checker=lambda: "unknown (no Qt application)",
     icon_resolver=lambda theme: "generated pixmap",

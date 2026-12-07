@@ -68,8 +68,8 @@ fi
 if ! command -v python3 >/dev/null 2>&1; then
   warn "python3 is missing"
 fi
-if ! command -v ydotool >/dev/null 2>&1; then
-  warn "ydotool is missing"
+if [[ ! -w /dev/uinput ]]; then
+  warn "/dev/uinput is not writable for this user"
 fi
 if ! python3 -c 'import PySide6' >/dev/null 2>&1; then
   warn "PySide6 is missing"

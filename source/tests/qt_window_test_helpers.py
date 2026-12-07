@@ -17,7 +17,7 @@ from PySide6.QtWidgets import QApplication
 import keystone_osk.app as keyboard_app
 import keystone_osk.doctor as doctor_module
 from keystone_osk.autocomplete import AutocompleteEngine
-from keystone_osk.backend import YdotoolBackend, ydotool_key_args
+from keystone_osk.backend import UinputBackend, key_events
 from keystone_osk.config import learned_words_path, system_theme_dir, user_theme_dir, window_state_path
 from keystone_osk.geometry import PositionedKey, Rect
 from keystone_osk.geometry import build_full_key_geometry, build_key_geometry

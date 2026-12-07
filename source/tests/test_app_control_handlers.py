@@ -30,7 +30,7 @@ def test_control_status_reports_actual_qt_platform(app) -> None:
 
     assert status.startswith("OK status ")
     assert f"qt-platform={app.platformName()}" in status
-    assert "input-backend=ydotoold/uinput" in status
+    assert "input-backend=uinput" in status
     assert "geometry=" in status
     assert "620x260" in status
 

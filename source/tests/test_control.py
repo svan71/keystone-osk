@@ -54,13 +54,13 @@ def test_cli_status_prints_running_instance_status(monkeypatch, capsys) -> None:
     monkeypatch.setattr(
         keyboard_app,
         "send_control_command",
-        lambda command: "OK status qt-platform=wayland input-backend=ydotoold/uinput theme=dark mode=compact visible=1 geometry=10,20,620x260",
+        lambda command: "OK status qt-platform=wayland input-backend=uinput theme=dark mode=compact visible=1 geometry=10,20,620x260",
     )
     monkeypatch.setattr(keyboard_app, "QApplication", lambda args: pytest.fail("status query started Qt"))
 
     assert keyboard_app.main(["--status"]) == 0
 
-    assert capsys.readouterr().out.strip() == "qt-platform=wayland input-backend=ydotoold/uinput theme=dark mode=compact visible=1 geometry=10,20,620x260"
+    assert capsys.readouterr().out.strip() == "qt-platform=wayland input-backend=uinput theme=dark mode=compact visible=1 geometry=10,20,620x260"
 
 
 def test_cli_status_reports_missing_running_instance_without_starting_qt(monkeypatch, capsys) -> None:

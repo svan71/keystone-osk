@@ -5,8 +5,6 @@ from __future__ import annotations
 
 import importlib
 import os
-import shutil
-import subprocess
 import sys
 from collections.abc import Callable, Mapping
 from importlib.metadata import PackageNotFoundError, version
@@ -49,13 +47,6 @@ def importable_package_version(package_name: str) -> str:
     except Exception:
         return "not installed"
     return package_version(package_name)
-
-
-def ydotoold_is_running() -> bool:
-    try:
-        return subprocess.run(["pgrep", "-x", "ydotoold"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False, timeout=3).returncode == 0
-    except (OSError, subprocess.SubprocessError):
-        return False
 
 
 def display_server(values: Mapping[str, str]) -> str:
@@ -174,8 +165,6 @@ def doctor_report(
     environ: Mapping[str, str] | None = None,
     *,
     command_sender: Callable[..., str | None] = send_control_command,
-    process_running: Callable[[], bool] = ydotoold_is_running,
-    which: Callable[[str], str | None] = shutil.which,
     uinput_checker: Callable[[], tuple[str, str]] = uinput_status,
     tray_checker: Callable[[], str] = tray_available_status,
     icon_resolver: Callable[[str], str] = resolved_tray_icon,
@@ -189,11 +178,7 @@ def doctor_report(
     lines.append(f"INFO pyside6: {importable_package_version('PySide6')}")
     qt_platform = values.get("QT_QPA_PLATFORM") or preferred_qt_platform(values)
     lines.append(f"INFO qt-platform: {qt_platform}")
-    lines.append("INFO input-backend: ydotoold/uinput")
-    ydotool_path = which("ydotool")
-    lines.append(f"{'OK' if ydotool_path else 'WARN'} ydotool: {ydotool_path or 'not found'}")
-    ydotoold_running = process_running()
-    lines.append(f"{'OK' if ydotoold_running else 'WARN'} ydotoold: {'running' if ydotoold_running else 'not running'}")
+    lines.append("INFO input-backend: uinput")
     uinput_level, uinput_message = uinput_checker()
     lines.append(f"{uinput_level} uinput: {uinput_message}")
     lines.append("INFO clipboard: built-in (Qt QClipboard via xcb/Wayland)")
@@ -238,10 +223,6 @@ def doctor_report(
         status_response = command_sender("status", environ=values)
         if status_response and status_response.startswith("OK status "):
             lines.append(f"INFO running-status: {status_response.removeprefix('OK status ')}")
-    if not ydotool_path:
-        lines.append("WARN setup: install ydotool")
-    if not ydotoold_running:
-        lines.append("WARN setup: start ydotoold")
     if uinput_level != "OK":
         lines.append("WARN setup: fix /dev/uinput permissions")
     if display_server(values) == "none":

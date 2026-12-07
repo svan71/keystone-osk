@@ -25,8 +25,6 @@ def test_doctor_report_imports_and_reports_without_pyside6() -> None:
         report = doctor_report(
             {"XDG_STATE_HOME": "/tmp/keystone-doctor-no-pyside-state"},
             command_sender=lambda *args, **kwargs: None,
-            process_running=lambda: False,
-            which=lambda name: None,
             uinput_checker=lambda: ("OK", "/dev/uinput writable"),
             tray_checker=lambda: "unknown (PySide6 unavailable)",
         )

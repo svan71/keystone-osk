@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 keystoneosk
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Keystone types through its own virtual keyboard on /dev/uinput.
+# uaccess gives the user at the active local seat access; no group change needed.
+# Must sort before 73-seat-late.rules, which applies the uaccess tag.
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"

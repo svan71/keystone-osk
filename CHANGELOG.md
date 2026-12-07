@@ -5,6 +5,28 @@ All notable changes to Keystone are recorded here. Versions follow
 development: defaults, settings, and on-disk state formats may still change
 between releases.
 
+## [0.10.0] - 2026-12-06
+
+### Changed
+
+- Keystone now types through its own virtual keyboard on `/dev/uinput`.
+  `ydotool` and the `ydotoold` service are no longer needed. Typed text assumes
+  a US keyboard layout; other characters still go through the Unicode path.
+- Autocomplete looks words up in a prefix index instead of scanning the whole
+  word list on every key press (about 11.6 ms down to 0.04 ms per key).
+- `--doctor` reports `input-backend: uinput` and checks `/dev/uinput` access
+  instead of `ydotool`/`ydotoold`.
+
+### Added
+
+- The Arch package installs `70-keystone-osk-uinput.rules`, a udev rule that
+  gives the user at the active seat access to `/dev/uinput`. Before, this rule
+  came from the `ydotool` package.
+
+### Removed
+
+- `ydotool` is no longer a dependency.
+
 ## [0.9.1] - 2026-07-31
 
 ### Added

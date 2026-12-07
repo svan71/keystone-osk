@@ -14,7 +14,7 @@ from PySide6.QtWidgets import QApplication, QSystemTrayIcon, QWidget
 
 from keystone_osk.autocomplete import AutocompleteEngine, load_engine
 from keystone_osk.autocomplete_ui import AutocompleteUIMixin
-from keystone_osk.backend import BackendWorkerQueue, YdotoolBackend
+from keystone_osk.backend import BackendWorkerQueue, UinputBackend
 from keystone_osk.constants import APP_ID
 from keystone_osk.control import CONTROL_FLAG_COMMANDS, ControlSocketInUseError, KeyboardControlServer, control_socket_path, send_control_command
 from keystone_osk.doctor import doctor_report
@@ -91,11 +91,11 @@ class KeyboardWindow(KeyboardRenderingMixin, AutocompleteUIMixin, InputUIMixin, 
         _cb_writer = self._clipboard_bridge.writer()
         self.backend = (
             BackendWorkerQueue(
-                YdotoolBackend(clipboard_reader=_cb_reader, clipboard_writer=_cb_writer),
-                error_handler=lambda exc: log_status(f"ydotool backend worker failed: {exc}"),
+                UinputBackend(clipboard_reader=_cb_reader, clipboard_writer=_cb_writer),
+                error_handler=lambda exc: log_status(f"key output worker failed: {exc}"),
             )
             if persist_window_state
-            else YdotoolBackend(clipboard_reader=_cb_reader, clipboard_writer=_cb_writer)
+            else UinputBackend(clipboard_reader=_cb_reader, clipboard_writer=_cb_writer)
         )
         self.autocomplete = autocomplete_engine or load_engine()
         self._persist_autocomplete = autocomplete_engine is None
@@ -328,7 +328,7 @@ class KeyboardWindow(KeyboardRenderingMixin, AutocompleteUIMixin, InputUIMixin, 
         visible = "1" if self.isVisible() else "0"
         geometry = self.geometry()
         return (
-            f"OK status qt-platform={qt_platform} input-backend=ydotoold/uinput theme={self._theme_name} "
+            f"OK status qt-platform={qt_platform} input-backend=uinput theme={self._theme_name} "
             f"mode={self._keyboard_mode} visible={visible} "
             f"geometry={geometry.x()},{geometry.y()},{geometry.width()}x{geometry.height()}"
         )
@@ -700,6 +700,9 @@ def main(argv: list[str] | None = None) -> int:
     except ControlSocketInUseError:
         print(ALREADY_RUNNING_MESSAGE, file=sys.stderr)
         return 2
+    # Create the virtual keyboard now so the compositor has adopted it before
+    # the first tap.
+    window.backend.prepare()
     if mode_requested:
         window._set_keyboard_mode(args.mode)
     if args.numpad_output is not None:

@@ -2,8 +2,9 @@
 
 Practical on-screen keyboard for Linux desktops.
 
-Keystone is a PySide6 application that uses `ydotool` for key output. A working
-install needs `ydotoold` running and user access to `/dev/uinput`.
+Keystone is a PySide6 application that sends keys through its own virtual
+keyboard on `/dev/uinput`. A working install needs user access to `/dev/uinput`;
+no helper program or service is needed. Typed text assumes a US keyboard layout.
 
 Run:
 

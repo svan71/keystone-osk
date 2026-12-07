@@ -340,15 +340,62 @@ class AutocompleteEngine:
 
     def _matching_static(self, words: tuple[str, ...], prefix: str, min_prefix: int) -> list[str]:
         # Static word lists are normalized and privacy-filtered at load time
-        # (load_ranked_words), so this per-keystroke scan stays cheap.
+        # (load_ranked_words). The prefix index narrows each keystroke to the
+        # few words that share the prefix's first letters, in rank order.
         if len(prefix) < min_prefix:
             return []
-        matches: list[str] = []
-        for word in words:
-            normalized = normalize_word(word)
-            if normalized != prefix and _static_word_matches_prefix(normalized, prefix):
-                matches.append(normalized)
-        return matches
+        return [
+            word
+            for word in _static_index(words).candidates(prefix)
+            if word != prefix and _static_word_matches_prefix(word, prefix)
+        ]
+
+
+class _StaticWordIndex:
+    """Rank-ordered buckets of a static word list, keyed by leading letters.
+
+    A word matches a prefix when the word, or (for prefixes of 3+ letters) its
+    doubled-letter-collapsed form, starts with the prefix. Either way the word
+    or its collapsed form shares the prefix's leading letters, so each bucket
+    is a superset of the matches and keeps the list's rank order."""
+
+    def __init__(self, words: tuple[str, ...]) -> None:
+        self.words = words
+        normalized_words = tuple(normalize_word(word) for word in words)
+        self._short: dict[str, list[str]] = {}
+        self._long: dict[str, list[str]] = {}
+        for word in normalized_words:
+            self._short.setdefault(word[:2], []).append(word)
+            head = word[:3]
+            self._long.setdefault(head, []).append(word)
+            collapsed_head = _collapse_doubled_letters(word)[:3]
+            if collapsed_head != head:
+                self._long.setdefault(collapsed_head, []).append(word)
+        self._all = normalized_words
+
+    def candidates(self, prefix: str) -> list[str] | tuple[str, ...]:
+        if len(prefix) >= 3:
+            return self._long.get(prefix[:3], ())
+        if len(prefix) == 2:
+            return self._short.get(prefix, ())
+        return self._all
+
+
+_STATIC_INDEX_CACHE: dict[int, _StaticWordIndex] = {}
+_STATIC_INDEX_CACHE_LIMIT = 32
+
+
+def _static_index(words: tuple[str, ...]) -> _StaticWordIndex:
+    # Keyed by identity: hashing an 18,000-word tuple per keystroke would cost
+    # more than the scan it replaces. The index keeps a reference to its tuple,
+    # so a live cache entry's id cannot be reused by a different tuple.
+    index = _STATIC_INDEX_CACHE.get(id(words))
+    if index is None or index.words is not words:
+        if len(_STATIC_INDEX_CACHE) >= _STATIC_INDEX_CACHE_LIMIT:
+            _STATIC_INDEX_CACHE.clear()
+        index = _StaticWordIndex(words)
+        _STATIC_INDEX_CACHE[id(words)] = index
+    return index
 
 
 def _collapse_doubled_letters(word: str) -> str:

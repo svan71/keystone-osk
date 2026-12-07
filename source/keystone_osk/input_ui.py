@@ -45,7 +45,7 @@ class InputUIMixin:
             self._log_key_debug(f"{DEBUG_PREFIX} press {output_key.label}")
             self.backend.press_key(output_key)
         except Exception as exc:
-            log_status(f"ydotool key output failed for {output_key.label}: {exc}")
+            log_status(f"key output failed for {output_key.label}: {exc}")
 
     def _output_key_for(self, key: PositionedKey) -> PositionedKey:
         return output_key_for(key, self._locked_key_labels, self._numpad_output_mode)
@@ -78,7 +78,7 @@ class InputUIMixin:
                     self._log_key_debug(f"{DEBUG_PREFIX} press {key.label}")
                     self.backend.press_key(key)
                 except Exception as exc:
-                    log_status(f"ydotool key output failed for {key.label}: {exc}")
+                    log_status(f"key output failed for {key.label}: {exc}")
             self.update()
             # No processEvents() here: re-entering the event loop let a second
             # rapid tap toggle the latch on then immediately off (dropped Shift

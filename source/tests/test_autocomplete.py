@@ -282,3 +282,35 @@ def test_clear_learned_words_removes_local_suggestions() -> None:
 
     assert engine.suggestions("pl") == ()
     assert engine.learned_seen == {}
+
+
+def _scan_all_words(words, prefix, min_prefix):
+    # The original full-list scan, kept as the reference for the prefix index.
+    from keystone_osk.autocomplete import _static_word_matches_prefix, normalize_word
+
+    if len(prefix) < min_prefix:
+        return []
+    return [
+        normalize_word(word)
+        for word in words
+        if normalize_word(word) != prefix and _static_word_matches_prefix(normalize_word(word), prefix)
+    ]
+
+
+def test_static_prefix_index_matches_full_scan_in_rank_order() -> None:
+    from keystone_osk.autocomplete import COMMON_WORDS, TECH_WORDS
+
+    engine = AutocompleteEngine()
+    prefixes = {word[:size] for word in COMMON_WORDS[::150] + TECH_WORDS[::10] for size in (2, 3, 5)}
+    prefixes |= {"a", "zzq", "adr", "adres", "bok", "comit", "leter", "xx"}
+    for words in (COMMON_WORDS, TECH_WORDS):
+        for prefix in prefixes:
+            assert engine._matching_static(words, prefix, 2) == _scan_all_words(words, prefix, 2), prefix
+
+
+def test_static_prefix_index_handles_unnormalized_and_doubled_letter_words() -> None:
+    engine = AutocompleteEngine()
+    words = (" Address ", "added", "adrenaline", "Ad", "book", "bokeh")
+
+    for prefix in ("ad", "adr", "add", "bok", "boo", "a"):
+        assert engine._matching_static(words, prefix, 2) == _scan_all_words(words, prefix, 2), prefix

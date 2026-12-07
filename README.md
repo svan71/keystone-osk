@@ -29,26 +29,22 @@ navigation cluster and numpad — that you can actually use on a modern desktop.
 
 - Python 3.11+
 - [PySide6](https://pypi.org/project/PySide6/) (Qt 6)
-- [`ydotool`](https://github.com/ReimuNotMoe/ydotool) — used to emit keystrokes.
-  `ydotoold` must be running and your user must have access to `/dev/uinput`.
-- *(optional)* `wl-clipboard` — enables clipboard-based text/emoji output;
-  otherwise keys are typed individually via `ydotool`.
+- Write access to `/dev/uinput`. The Arch package installs a udev rule that
+  grants it to the user at the active seat. No helper program or service.
 
-### Why ydotool?
+### Why /dev/uinput?
 
 Wayland deliberately blocks applications from injecting keystrokes the way X11
 allowed — which is exactly why the older on-screen keyboards broke. Keystone
-emits input through `ydotool`'s `uinput` device, so it works under Wayland. The
-trade-off is a one-time setup: the `ydotoold` daemon must run and your user needs
-permission to write to `/dev/uinput`.
+creates its own virtual keyboard on `/dev/uinput`, so it works under Wayland.
+Typed text assumes a US keyboard layout.
+
+If you run Keystone from a checkout instead of the package, install the same
+rule by hand:
 
 ```bash
-# Install ydotool (Arch example)
-sudo pacman -S ydotool
-
-# Allow your user to use /dev/uinput, then start the daemon
-sudo usermod -aG input "$USER"        # log out/in afterwards
-systemctl --user enable --now ydotool # or run `ydotoold` manually
+sudo install -Dm644 packaging/70-keystone-osk-uinput.rules /etc/udev/rules.d/70-keystone-osk-uinput.rules
+sudo udevadm control --reload && sudo udevadm trigger --name-match=uinput
 ```
 
 Run `keystone-osk --doctor` to check that everything is wired up correctly.

@@ -8,7 +8,7 @@ import pytest  # noqa: F401  (re-exported for tests)
 
 import keystone_osk.control as control_module  # module-level import is PySide6-free
 import keystone_osk.doctor as doctor_module  # PySide6-free (--doctor runs without Qt)
-from keystone_osk.backend import KEYCODES, YdotoolBackend, keycode_for, ydotool_key_args
+from keystone_osk.backend import KEYCODES, UinputBackend, key_events, keycode_for
 from keystone_osk.config import (
     learned_words_path,
     system_theme_dir,

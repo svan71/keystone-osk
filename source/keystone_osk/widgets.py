@@ -463,7 +463,7 @@ class ClipboardBridge(QObject):
         return True
 
     def reader(self) -> Callable[[], "str | None"]:
-        """Return a callable suitable for YdotoolBackend clipboard_reader."""
+        """Return a callable suitable for UinputBackend clipboard_reader."""
         from PySide6.QtCore import QThread
 
         bridge = self
@@ -484,7 +484,7 @@ class ClipboardBridge(QObject):
         return reader_callable
 
     def writer(self) -> Callable[[str], bool]:
-        """Return a callable suitable for YdotoolBackend clipboard_writer."""
+        """Return a callable suitable for UinputBackend clipboard_writer."""
         from PySide6.QtCore import QThread
 
         bridge = self

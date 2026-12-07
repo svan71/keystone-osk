@@ -19,8 +19,6 @@ def test_doctor_report_summarizes_runtime_checks(monkeypatch, tmp_path) -> None:
             "XDG_STATE_HOME": str(state_home),
         },
         command_sender=lambda command, environ=None: "ok pong" if command == "ping" else "OK status qt-platform=wayland theme=dracula mode=compact visible=1 geometry=10,20,620x260",
-        process_running=lambda: True,
-        which=lambda name: f"/usr/bin/{name}" if name in {"ydotool"} else None,
         uinput_checker=lambda: ("OK", "/dev/uinput writable"),
         tray_checker=lambda: "yes",
         icon_resolver=lambda theme: "theme:keystone-status-dracula-symbolic",
@@ -36,10 +34,8 @@ def test_doctor_report_summarizes_runtime_checks(monkeypatch, tmp_path) -> None:
     # PySide6 installed) rather than asserting on the test machine's environment.
     assert any(line.startswith("INFO pyside6: ") for line in report)
     assert "INFO qt-platform: xcb" in report
-    assert "INFO input-backend: ydotoold/uinput" in report
+    assert "INFO input-backend: uinput" in report
     assert "INFO clipboard: built-in (Qt QClipboard via xcb/Wayland)" in report
-    assert "OK ydotool: /usr/bin/ydotool" in report
-    assert "OK ydotoold: running" in report
     assert "OK uinput: /dev/uinput writable" in report
     assert "OK control: running" in report
     assert "INFO desktop: GNOME" in report
@@ -61,8 +57,6 @@ def test_doctor_reports_first_run_detected_theme_when_none_saved(tmp_path) -> No
     report = doctor_module.doctor_report(
         {"XDG_STATE_HOME": str(state_home), "XDG_DATA_HOME": "/home/user/.local/share"},
         command_sender=lambda command, environ=None: "ok pong",
-        process_running=lambda: True,
-        which=lambda name: None,
         uinput_checker=lambda: ("OK", "ok"),
         tray_checker=lambda: "yes",
         icon_resolver=lambda theme: "generated pixmap",
@@ -79,18 +73,12 @@ def test_doctor_report_warns_for_common_setup_problems(tmp_path) -> None:
             "XDG_STATE_HOME": str(tmp_path / "state"),
         },
         command_sender=lambda command, environ=None: None,
-        process_running=lambda: False,
-        which=lambda name: None,
         uinput_checker=lambda: ("WARN", "/dev/uinput not writable; add user/group uinput access"),
         tray_checker=lambda: "unknown (no Qt application)",
         icon_resolver=lambda theme: "generated pixmap",
     )
 
-    assert "WARN ydotool: not found" in report
-    assert "WARN ydotoold: not running" in report
     assert "WARN uinput: /dev/uinput not writable; add user/group uinput access" in report
-    assert "WARN setup: install ydotool" in report
-    assert "WARN setup: start ydotoold" in report
     assert "WARN setup: fix /dev/uinput permissions" in report
     assert "WARN setup: no DISPLAY or WAYLAND_DISPLAY" in report
     assert "WARN setup: Keystone control socket is not responding" in report
@@ -137,8 +125,6 @@ def test_doctor_reports_numpad_mode_and_theme_source(tmp_path) -> None:
     lines = doctor_module.doctor_report(
         {"XDG_STATE_HOME": str(tmp_path)},
         command_sender=lambda *a, **k: None,
-        process_running=lambda: False,
-        which=lambda name: None,
         uinput_checker=lambda: ("OK", "/dev/uinput writable"),
         tray_checker=lambda: "unknown (no Qt application)",
         icon_resolver=lambda theme: "generated pixmap",
@@ -180,8 +166,6 @@ def test_doctor_warns_when_gnome_lacks_a_tray_extension(tmp_path) -> None:
     report = doctor_module.doctor_report(
         {"XDG_CURRENT_DESKTOP": "GNOME", "XDG_STATE_HOME": str(tmp_path)},
         command_sender=lambda *a, **k: None,
-        process_running=lambda: False,
-        which=lambda name: None,
         uinput_checker=lambda: ("OK", "/dev/uinput writable"),
         tray_checker=lambda: "no",
         icon_resolver=lambda theme: "generated pixmap",
@@ -196,8 +180,6 @@ def test_doctor_omits_gnome_tray_extension_line_off_gnome(tmp_path) -> None:
     report = doctor_module.doctor_report(
         {"XDG_CURRENT_DESKTOP": "KDE", "XDG_STATE_HOME": str(tmp_path)},
         command_sender=lambda *a, **k: None,
-        process_running=lambda: False,
-        which=lambda name: None,
         uinput_checker=lambda: ("OK", "/dev/uinput writable"),
         tray_checker=lambda: "yes",
         icon_resolver=lambda theme: "generated pixmap",
